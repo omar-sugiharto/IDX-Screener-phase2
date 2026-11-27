@@ -1,0 +1,15 @@
+{
+  "min_avg_value_idr": 10000000000,
+  "min_price": 50,
+  "exclude_boards": ["Pemantauan Khusus"],
+  "volume_spike_ratio": 2.0,
+  "history_period": "1y",
+  "batch_size": 100,
+
+  "fundamentals_refresh_days": 7,
+  "fundamentals_minutes_per_run": 20,
+  "weights": {"value": 0.4, "quality": 0.3, "fscore": 0.2},
+  "dilution_threshold": 0.02,
+  "dilution_penalty": 10,
+  "exclude_distress": true
+}

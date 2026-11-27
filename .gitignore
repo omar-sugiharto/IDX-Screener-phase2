@@ -1,0 +1,18 @@
+# Data and output are created on each computer by run_daily.py. Never commit them.
+data/
+data_demo/
+output/
+output_demo/
+logs/
+.venv/
+__pycache__/
+*.pyc
+
+# Files Claude dropped here for hand-off and backups
+Claude outputs/
+
+# Windows / editors
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
