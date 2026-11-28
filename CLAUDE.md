@@ -5,11 +5,18 @@ and shows the results on a simple website. Owned by two Indonesian investors who
 themselves; Claude Code does most of the building.
 
 ## Target user
-People like the owners: they have money invested in IDX stocks and are interested in them, but want to
-play it safe (long-term holding, no day trading or other "hardcore" trading) and don't have time to
-screen stocks themselves. The site does the regular screening for them and tells them in plain words
-which solid, reasonably priced companies are worth a closer look, and which ones to be careful with.
-Judge every feature against this user: favour safety and clarity over more signals, more speed or more data.
+People like the owners: full-time workers with money in IDX stocks who don't have time to research.
+- **Why they invest:** money in the bank loses value (low interest, high inflation, weakening Rupiah).
+  They want returns from **dividends** and from **share prices rising on good fundamentals**: growing
+  assets, improving returns (ROE/ROA), a good track record.
+- **How they invest:** no day trading. They hold good companies, and they are happy to **rotate money
+  between sectors when the cycle turns** (e.g. take money out of coal near its winter peak, put it back
+  in summer).
+- **Their problem:** knowing when a sector's cycle turns means watching coal, oil, gas and ammonia
+  prices, the BI rate, the Fed rate, the Rupiah, etc. Full-time workers can't follow all of that.
+- **What the site does for them:** screens the stocks, watches those outside numbers, and says in plain
+  words what they mean for each sector and stock. Rule-based, no predictions or AI. Judge every feature
+  against this user: clarity and long-term value over more signals or speed.
 
 ## Hard requirements
 - **Free data and tools only.** No paid APIs.
