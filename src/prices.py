@@ -75,6 +75,25 @@ def fetch_prices(codes, period="1y", batch_size=100) -> pd.DataFrame:
     return out[["code", "date", "open", "high", "low", "close", "volume"]]
 
 
+def fetch_fx(currencies) -> dict:
+    """Latest exchange rates to IDR, e.g. {"USD": 16250.0}: rupiah for 1 unit of each currency."""
+    import yfinance as yf
+
+    rates = {}
+    for cur in sorted(set(currencies) - {"IDR"}):
+        df = yf.download(f"{cur}IDR=X", period="10d", interval="1d", progress=False)
+        if df is None or df.empty:
+            log.warning("No exchange rate for %s/IDR on Yahoo", cur)
+            continue
+        close = df["Close"]
+        if isinstance(close, pd.DataFrame):
+            close = close.iloc[:, 0]
+        close = close.dropna()
+        if len(close):
+            rates[cur] = float(close.iloc[-1])
+    return rates
+
+
 def fetch_index(symbol="^JKSE", period="3mo") -> pd.DataFrame:
     """Daily closes of the IHSG (Jakarta Composite). Returns columns date, close."""
     import yfinance as yf

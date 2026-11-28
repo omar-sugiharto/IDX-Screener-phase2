@@ -71,10 +71,13 @@ def fetch_one(code: str) -> dict:
     rec["fiscal_end"] = str(pd.Timestamp(base.columns[0]).date())
     try:
         info = t.get_info() or {}
-        rec["sector"] = info.get("sector")
-        rec["industry"] = info.get("industry")
     except Exception:
-        rec["sector"] = rec["industry"] = None
+        info = {}
+    rec["sector"] = info.get("sector")
+    rec["industry"] = info.get("industry")
+    # Currency of the financial statements. Some IDX companies (coal, mining) report in USD
+    # while their shares trade in IDR; scoring converts with the exchange rate.
+    rec["currency"] = (info.get("financialCurrency") or "IDR").upper() if info else None
     return rec
 
 
@@ -102,7 +105,11 @@ def update(conn, codes, refresh_days=7, max_minutes=20, fetcher=fetch_one):
     """Fetch statements for codes whose cache is missing or older than refresh_days."""
     ensure_table(conn)
     now = datetime.now()
-    cached = {c: datetime.fromisoformat(f) for c, f in conn.execute("SELECT code, fetched_at FROM fundamentals")}
+    cached = {}
+    for c, f, data in conn.execute("SELECT code, fetched_at, data FROM fundamentals"):
+        d = json.loads(data)
+        # records saved before the reporting currency was stored are refetched first
+        cached[c] = datetime.min if ("error" not in d and not d.get("currency")) else datetime.fromisoformat(f)
     due = [c for c in codes if c not in cached or now - cached[c] > timedelta(days=refresh_days)]
     due.sort(key=lambda c: cached.get(c, datetime.min))  # never-fetched first, then oldest
     if not due:

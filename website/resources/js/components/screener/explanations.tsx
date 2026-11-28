@@ -70,6 +70,15 @@ export function WhyCheap({ stock: s, typical: t }: { stock: Stock; typical: Typi
         );
     }
 
+    if (parts.length && s.fin_currency && s.fin_currency !== 'IDR') {
+        parts.push(
+            <TypicalNote key="cur">
+                This company reports its results in {s.fin_currency === 'USD' ? 'US dollars' : s.fin_currency}. We
+                convert them to rupiah at today's exchange rate before comparing them with the share price.
+            </TypicalNote>,
+        );
+    }
+
     if (!parts.length) {
         return (
             <Panel title="How cheap is it?">

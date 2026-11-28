@@ -8,6 +8,10 @@ CODES = ["BBCA", "BBRI", "BMRI", "BBNI", "TLKM", "ASII", "ICBP", "INDF", "UNVR",
          "KLBF", "SIDO", "MIKA", "HEAL", "BRIS", "ARTO", "BBTN", "TOWR", "TBIG", "XYZA"]
 
 
+USD_REPORTERS = {"ADRO", "ITMG"}
+DEMO_USD_IDR = 16000.0
+
+
 def demo_universe() -> pd.DataFrame:
     boards = ["Utama"] * 36 + ["Pengembangan"] * 3 + ["Pemantauan Khusus"]
     return pd.DataFrame({"code": CODES, "name": [f"PT {c} Tbk" for c in CODES],
@@ -36,10 +40,21 @@ def demo_fundamentals(code: str) -> dict:
             "ocf": ni * rng.uniform(0.5, 1.6), "dividends_paid": -abs(ni) * rng.uniform(0, 0.6),
         }
     cur, prev = year(1.0), year(0.9)
+    currency = "IDR"
+    if code in USD_REPORTERS:  # like the real coal miners: statements in USD, shares in IDR
+        currency = "USD"
+        for y in (cur, prev):
+            for k in y:
+                if k != "shares":
+                    y[k] /= DEMO_USD_IDR
     prev["shares"] = cur["shares"] / rng.choice([1.0, 1.0, 1.0, 1.15])
     sector = "Financial Services" if code in ("BBCA", "BBRI", "BMRI", "BBNI", "BRIS", "ARTO", "BBTN") else "Industrials"
     return {"cur": cur, "prev": prev, "has_cf": True, "fiscal_end": "2025-12-31",
-            "sector": sector, "industry": None}
+            "sector": sector, "industry": None, "currency": currency}
+
+
+def demo_fx(currencies) -> dict:
+    return {c: DEMO_USD_IDR for c in currencies if c == "USD"}
 
 
 def demo_prices(seed=7, days=250, drop_last=False) -> pd.DataFrame:

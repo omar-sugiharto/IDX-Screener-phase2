@@ -17,7 +17,7 @@ def build_report(m, conn, data_date: str, prev_date, prev_codes, cfg, notes, mar
     cols = ["code", "name", "board", "close", "chg_1d", "chg_5d", "chg_20d",
             "value_today", "avg_value_20d", "vol_ratio", "above_ma20", "above_ma50",
             "from_high", "passes", "fail_reason",
-            "sector", "fiscal_end", "score", "value_score", "f_score", "f_max",
+            "sector", "fin_currency", "fiscal_end", "score", "value_score", "f_score", "f_max",
             "earnings_yield", "book_to_market", "dividend_yield", "roe", "altman_z", "beneish_m",
             "share_growth", "flags", "roa", "is_fin", "f_checks", "quality_score"]
     for c in cols:

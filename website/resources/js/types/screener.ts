@@ -18,6 +18,8 @@ export interface Stock {
     passes: boolean;
     fail_reason: string | null;
     sector: string | null;
+    /** Currency of the financial statements, e.g. "USD" for some coal miners (prices are always IDR). */
+    fin_currency: string | null;
     fiscal_end: string | null;
     score: number | null;
     value_score: number | null;

@@ -65,6 +65,20 @@ def load_index(conn) -> pd.DataFrame:
     return p
 
 
+def save_fx(conn, rates: dict):
+    conn.execute("CREATE TABLE IF NOT EXISTS fx_rates (currency TEXT PRIMARY KEY, idr REAL, updated_at TEXT)")
+    now = pd.Timestamp.now().isoformat(timespec="seconds")
+    conn.executemany("INSERT OR REPLACE INTO fx_rates VALUES (?, ?, ?)", [(c, r, now) for c, r in rates.items()])
+    conn.commit()
+
+
+def load_fx(conn) -> dict:
+    try:
+        return {c: r for c, r in conn.execute("SELECT currency, idr FROM fx_rates")}
+    except Exception:
+        return {}
+
+
 def save_snapshot(conn, meta: dict, stocks: list):
     """Latest results for the website (Laravel reads this table)."""
     import json

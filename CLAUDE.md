@@ -69,9 +69,9 @@ start-ubuntu.sh         start the website at http://localhost:8000. Keep the pro
   `website/start-web.bat` (http://localhost:8000, Vite live reload).
 
 ## Known issues / next steps
-- **USD reporters** (ADRO, ADMR, AADI and other coal/mining): statements are in USD but prices in IDR,
-  so their value figures are off by the exchange rate (ADRO shows ~155,000 years payback). Fix: store
-  Yahoo's `financialCurrency` and convert with USD/IDR.
+- USD reporters (ADRO, ADMR, AADI, other coal/mining) fixed 2026-11-28: fundamentals store Yahoo's
+  `financialCurrency`; scoring converts market value with today's rate (table fx_rates, Yahoo `USDIDR=X`).
+  Uses today's rate, not the rate on the report date. Not yet checked against real Yahoo data.
 - Median dividend across the list comes out as 0; check whether Yahoo is missing dividend rows.
 - Verdict thresholds (cheap >= 60/100, profitable ROE > 8%, weak report card <= 1/3) are first guesses.
 - Website confirmed working end to end on WSL Ubuntu with demo data (2026-11-28); not yet with real

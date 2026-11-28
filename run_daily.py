@@ -122,7 +122,22 @@ def main():
         log.error("Fundamentals update failed: %s", e)
         notes.append("Couldn't update financial statements today; scores use the last saved data.")
     fund = fundamentals.load_all(conn)
-    m = scoring.score(m, fund, cfg)
+
+    # 4b. Exchange rates for companies that report in another currency (e.g. USD coal miners)
+    foreign = {(d.get("currency") or "IDR").upper() for d in fund.values()} - {"IDR"}
+    fx = store.load_fx(conn)
+    if foreign and not args.offline:
+        try:
+            new = demo.demo_fx(foreign) if args.demo else __import__("prices").fetch_fx(foreign)
+            store.save_fx(conn, new)
+            fx.update(new)
+        except Exception as e:
+            log.warning("Exchange rate download failed (%s); using the last saved rates", e)
+    missing_fx = sorted(foreign - set(fx))
+    if missing_fx:
+        notes.append("No exchange rate for " + ", ".join(missing_fx) + ", so companies reporting in "
+                     "that currency have no value figures today.")
+    m = scoring.score(m, fund, cfg, fx)
     missing = sum(1 for c in liquid if c not in fund)
     if missing:
         notes.append(f"{missing} liquid stocks have no financial statements yet (still downloading, "

@@ -88,7 +88,9 @@ def beneish_m(c, p):
     return m if math.isfinite(m) else None
 
 
-def raw_metrics(m: pd.DataFrame, fund: dict) -> pd.DataFrame:
+def raw_metrics(m: pd.DataFrame, fund: dict, fx: dict | None = None) -> pd.DataFrame:
+    """fx: rupiah per 1 unit of each foreign reporting currency, e.g. {"USD": 16250}."""
+    fx = fx or {}
     rows = []
     for r in m.itertuples():
         rec = fund.get(r.code)
@@ -97,13 +99,19 @@ def raw_metrics(m: pd.DataFrame, fund: dict) -> pd.DataFrame:
         c, p = rec["cur"], rec["prev"]
         is_fin = str(rec.get("sector") or "").lower() in FIN_SECTORS
         shares = c["shares"] or p["shares"]
-        mcap = r.close * shares if shares else None
+        # Prices are in IDR; statements may be in another currency (e.g. USD for coal miners).
+        # Express market value in the statement currency so that profit/price, book/price,
+        # dividend/price and Altman Z compare like with like. Unknown rate -> leave them empty.
+        cur = (rec.get("currency") or "IDR").upper()
+        rate = 1.0 if cur == "IDR" else fx.get(cur)
+        mcap = r.close * shares / rate if shares and rate else None
         div = c["dividends_paid"]
         if div is None and rec.get("has_cf"):
             div = 0.0
         row = {
             "code": r.code,
             "sector": rec.get("sector"),
+            "fin_currency": cur,
             "fiscal_end": rec.get("fiscal_end"),
             "is_fin": is_fin,
             "mcap": mcap,
@@ -129,10 +137,10 @@ def _pct(s: pd.Series) -> pd.Series:
     return s.rank(pct=True) * 100
 
 
-def score(m: pd.DataFrame, fund: dict, cfg: dict) -> pd.DataFrame:
+def score(m: pd.DataFrame, fund: dict, cfg: dict, fx: dict | None = None) -> pd.DataFrame:
     """Add score columns to m. Ranks are computed among stocks that pass the liquidity screen."""
-    raw = raw_metrics(m, fund)
-    cols = ["sector", "fiscal_end", "mcap", "earnings_yield", "book_to_market", "dividend_yield",
+    raw = raw_metrics(m, fund, fx)
+    cols = ["sector", "fin_currency", "fiscal_end", "mcap", "earnings_yield", "book_to_market", "dividend_yield",
             "roe", "gp_assets", "share_growth", "f_score", "f_max", "altman_z", "beneish_m",
             "value_score", "quality_score", "f_pct", "score", "flags", "distress",
             "roa", "is_fin", "f_checks"]
