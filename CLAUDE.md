@@ -60,7 +60,8 @@ start-ubuntu.sh         start the website at http://localhost:8000. Keep the pro
   Yahoo's `financialCurrency` and convert with USD/IDR.
 - Median dividend across the list comes out as 0; check whether Yahoo is missing dividend rows.
 - Verdict thresholds (cheap >= 60/100, profitable ROE > 8%, weak report card <= 1/3) are first guesses.
-- Website setup on Windows not yet confirmed working end to end.
+- Website confirmed working end to end on WSL Ubuntu with demo data (2026-11-28); not yet with real
+  data, and the Windows (Herd) setup is still unconfirmed.
 - Phase 3: IDX announcements and news headlines tagged by keyword rules (no AI). Phase 4: watchlist,
   Telegram/email alerts, tracking how past picks performed.
 
