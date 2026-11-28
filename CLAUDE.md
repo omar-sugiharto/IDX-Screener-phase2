@@ -22,10 +22,10 @@ People like the owners: full-time workers with money in IDX stocks who don't hav
 - **Free data and tools only.** No paid APIs.
 - **No AI at runtime.** The app must run and be maintainable by an Indonesian developer without
   any AI. Prefer the most common Indonesian web stack (Laravel + React) and plain, well-documented code.
-- **Simple, light UI that an elderly person can understand.** Large text, plain-language verdicts,
-  numbers hidden behind "show more". Light colours only. The owners rejected a dark, crypto-wallet
-  (Hyperliquid-style) look and a dense dashboard. No jargon (Piotroski, Altman Z, earnings yield)
-  on main views; explain in everyday words and compare with "the typical stock on today's list".
+- **Light, calm UI for busy investors** (owner decision 2026-11-28, replacing "large text for elderly
+  users"): normal-size text, compact tables and charts, plain-language labels with the exact numbers
+  one click away. Every number links to its calculation on "How we score" (`/method#<anchor>`).
+  Technical names (Piotroski, Altman Z) only next to a plain label. No dark/crypto look.
 - Not investment advice; keep the disclaimer in the footer.
 
 ## Layout
@@ -60,11 +60,16 @@ start-ubuntu.sh         start the website at http://localhost:8000. Keep the pro
   is about a coin flip. Useful event signals for later: post-earnings drift (~30 days), director buying.
 
 ## Website
-- Routes (routes/web.php): `/` home, `/list`, `/changes`, `/stock/{code}`, `/search?q=`.
-  Starter-kit login/register/settings are kept for future watchlists.
-- Pages: `resources/js/pages/{home,list,changes,stock,search}.tsx`; components in
-  `resources/js/components/screener/`; verdict rules, thresholds and wording in `resources/js/lib/screener.ts`;
-  frame in `resources/js/layouts/site-layout.tsx`. Light theme is forced.
+- Menu: Market (`/`), All stocks (`/list`), How we score (`/method`), search on every page (an exact
+  code jumps to `/stock/{code}`). `/changes` redirects to `/`. Starter-kit login/register/settings
+  are kept for future watchlists.
+- Pages: `resources/js/pages/{home,list,method,stock,search}.tsx`; shared pieces in
+  `resources/js/components/screener/` (stock-table, score-bar, line-chart via Recharts, warning-tags,
+  help-link); verdict rules, thresholds and wording in `resources/js/lib/screener.ts`; frame in
+  `resources/js/layouts/site-layout.tsx`. Light theme is forced.
+- Tests: `php artisan test` (pages: tests/Feature/ScreenerPagesTest.php); Python: `pytest tests`.
+- Redesign spec and plan: docs/superpowers/specs/ and docs/superpowers/plans/ (2026-11-28). Stages 2
+  (season strip) and 3 (drivers, Sectors page, sector notes) are still to do.
 - Windows: `website/setup-web.bat` once (needs Laravel Herd for PHP, Composer, Node), then
   `website/start-web.bat` (http://localhost:8000, Vite live reload).
 

@@ -127,6 +127,37 @@ export function assess(s: Stock): Assessment {
     return { good, warn, bad, verdict, tone };
 }
 
+export type SortKey =
+    | 'rank'
+    | 'code'
+    | 'sector'
+    | 'close'
+    | 'chg_1d'
+    | 'value_score'
+    | 'quality_score'
+    | 'f_pct'
+    | 'dividend_yield';
+
+/**
+ * Sort a copy of the list. 'rank' is the order the list came in (best score first).
+ * Stocks without a value for the column always go to the bottom, in both directions.
+ */
+export function sortStocks(stocks: Stock[], key: SortKey, dir: 'asc' | 'desc'): Stock[] {
+    const indexed = stocks.map((s, i) => ({ s, i }));
+    const value = (x: { s: Stock; i: number }): number | string | null =>
+        key === 'rank' ? x.i : (x.s[key] as number | string | null);
+    indexed.sort((a, b) => {
+        const va = value(a);
+        const vb = value(b);
+        if (va == null && vb == null) return a.i - b.i;
+        if (va == null) return 1;
+        if (vb == null) return -1;
+        const cmp = typeof va === 'string' ? va.localeCompare(String(vb)) : va - (vb as number);
+        return (dir === 'asc' ? cmp : -cmp) || a.i - b.i;
+    });
+    return indexed.map((x) => x.s);
+}
+
 /** The nine yearly report-card checks, as [passed, failed] wording. */
 export const CHECK_WORDS: Record<string, [string, string]> = {
     profit: ['Made a profit last year', 'Made a loss last year'],

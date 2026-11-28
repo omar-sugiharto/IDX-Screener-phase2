@@ -10,7 +10,7 @@ import SettingsLayout from '@/layouts/settings/layout';
 const appName = import.meta.env.VITE_APP_NAME || 'IDX Screener';
 
 // Public screener pages use the simple site layout (see layouts/site-layout.tsx).
-const SCREENER_PAGES = ['home', 'list', 'changes', 'stock', 'search'];
+const SCREENER_PAGES = ['home', 'list', 'method', 'stock', 'search'];
 
 void createInertiaApp({
     title: (title) => (title ? `${title} - ${appName}` : appName),

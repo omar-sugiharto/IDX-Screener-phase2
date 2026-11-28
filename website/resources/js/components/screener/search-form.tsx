@@ -26,18 +26,18 @@ export default function SearchForm({ initial = '', big = false }: { initial?: st
                 type="search"
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
-                placeholder={big ? 'Search any stock, for example BBCA or Telkom' : 'Search a stock'}
+                placeholder={big ? 'Search any stock, for example BBCA or Telkom' : 'Stock code or name, e.g. ESSA'}
                 autoComplete="off"
                 className={cn(
-                    'min-w-0 flex-1 rounded-xl border-2 border-slate-300 bg-white px-4 outline-none focus:border-blue-600',
-                    big ? 'py-3.5 text-lg' : 'py-2',
+                    'min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 outline-none focus:border-blue-600',
+                    big ? 'py-3 text-lg' : 'py-1.5 text-sm',
                 )}
             />
             <button
                 type="submit"
                 className={cn(
-                    'inline-flex items-center gap-2 rounded-xl bg-blue-700 font-semibold text-white hover:bg-blue-800',
-                    big ? 'px-5 text-lg' : 'px-3',
+                    'inline-flex items-center gap-2 rounded-lg bg-blue-700 font-semibold text-white hover:bg-blue-800',
+                    big ? 'px-5 text-lg' : 'px-3 text-sm',
                 )}
             >
                 <Search className="size-5" aria-hidden="true" />

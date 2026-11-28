@@ -74,6 +74,25 @@ export interface Meta {
     market: Market;
     counts: { checked: number; passing: number; scored: number };
     typical: Typical;
+    /** IHSG closes, oldest first (missing in snapshots made before Nov 2026). */
+    ihsg_history?: PricePoint[];
+    /** Screen and score settings from config.json (missing in older snapshots). */
+    thresholds?: Thresholds;
+}
+
+export interface PricePoint {
+    date: string;
+    close: number;
+}
+
+export interface Thresholds {
+    min_avg_value_idr?: number;
+    min_price?: number;
+    exclude_boards?: string[];
+    dilution_threshold?: number;
+    dilution_penalty?: number;
+    weights?: { value: number; quality: number; fscore: number };
+    exclude_distress?: boolean;
 }
 
 /** Props every screener page receives. */
