@@ -8,4 +8,5 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
-start "" "%~dp0output\dashboard.html"
+echo Done. Open the website with website\start-web.bat to see the results.
+pause

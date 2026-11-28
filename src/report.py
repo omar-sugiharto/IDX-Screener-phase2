@@ -1,10 +1,6 @@
-"""Build the dashboard: one self-contained HTML file, no internet needed to open it."""
-import json
+"""Turn the day's screen into the results the website reads (table web_snapshot)."""
 import math
 from datetime import datetime
-from pathlib import Path
-
-TEMPLATE = Path(__file__).with_name("dashboard_template.html")
 
 
 def _clean(v):
@@ -17,8 +13,7 @@ def _clean(v):
     return v
 
 
-def build_report(m, out_path: Path, data_date: str, prev_date, prev_codes, cfg, notes,
-                 conn=None, market=None):
+def build_report(m, conn, data_date: str, prev_date, prev_codes, cfg, notes, market=None):
     cols = ["code", "name", "board", "close", "chg_1d", "chg_5d", "chg_20d",
             "value_today", "avg_value_20d", "vol_ratio", "above_ma20", "above_ma50",
             "from_high", "passes", "fail_reason",
@@ -46,11 +41,7 @@ def build_report(m, out_path: Path, data_date: str, prev_date, prev_codes, cfg, 
         "notes": notes,
         "stocks": stocks,
     }
-    if conn is not None:
-        _save_web_snapshot(conn, payload, market or {})
-    html = TEMPLATE.read_text(encoding="utf-8").replace(
-        "__DATA__", json.dumps(payload, default=str).replace("</", "<\\/"))
-    out_path.write_text(html, encoding="utf-8")
+    _save_web_snapshot(conn, payload, market or {})
 
 
 def _median(vals):

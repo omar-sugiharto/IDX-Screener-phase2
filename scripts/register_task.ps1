@@ -11,7 +11,7 @@ try {
     $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries `
         -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Hours 1)
     Register-ScheduledTask -TaskName "IDX Screener Daily" -Action $action -Trigger $trigger `
-        -Settings $settings -Description "Downloads IDX data and rebuilds the screener dashboard" -Force | Out-Null
+        -Settings $settings -Description "Downloads IDX data and saves the screener results for the website" -Force | Out-Null
     Write-Host "      Scheduled task 'IDX Screener Daily' created."
 }
 catch {

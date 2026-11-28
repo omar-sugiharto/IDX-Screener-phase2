@@ -27,9 +27,9 @@ echo       This can take 5-10 minutes...
 ".venv\Scripts\python.exe" run_daily.py
 if errorlevel 1 goto runfail
 
-start "" "%~dp0output\dashboard.html"
 echo.
-echo Setup finished. The dashboard is open in your browser.
+echo Setup finished. To see the results, set up the website once with
+echo website\setup-web.bat, then start it with website\start-web.bat.
 pause
 exit /b 0
 
