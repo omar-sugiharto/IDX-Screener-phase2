@@ -71,7 +71,9 @@ export function assess(s: Stock): Assessment {
     }
 
     if (s.roe != null && s.roe > PROFITABLE_ROE) {
-        good.push(`Profitable: earns ${pct(s.roe, 0)} a year on shareholders' money`);
+        good.push(
+            `Profitable: earns ${pct(s.roe, 0)} a year on shareholders' money`,
+        );
     } else if (s.roe != null && s.roe <= 0) {
         bad.push('Lost money in its last full year');
     }
@@ -79,9 +81,13 @@ export function assess(s: Stock): Assessment {
     if (s.f_score != null && s.f_max) {
         const share = s.f_score / s.f_max;
         if (share >= STRONG_REPORT_CARD) {
-            good.push(`Strong yearly report card (${s.f_score} out of ${s.f_max})`);
+            good.push(
+                `Strong yearly report card (${s.f_score} out of ${s.f_max})`,
+            );
         } else if (share <= WEAK_REPORT_CARD) {
-            warn.push(`Weak yearly report card (${s.f_score} out of ${s.f_max})`);
+            warn.push(
+                `Weak yearly report card (${s.f_score} out of ${s.f_max})`,
+            );
         }
     }
 
@@ -142,7 +148,11 @@ export type SortKey =
  * Sort a copy of the list. 'rank' is the order the list came in (best score first).
  * Stocks without a value for the column always go to the bottom, in both directions.
  */
-export function sortStocks(stocks: Stock[], key: SortKey, dir: 'asc' | 'desc'): Stock[] {
+export function sortStocks(
+    stocks: Stock[],
+    key: SortKey,
+    dir: 'asc' | 'desc',
+): Stock[] {
     const indexed = stocks.map((s, i) => ({ s, i }));
     const value = (x: { s: Stock; i: number }): number | string | null =>
         key === 'rank' ? x.i : (x.s[key] as number | string | null);
@@ -152,7 +162,10 @@ export function sortStocks(stocks: Stock[], key: SortKey, dir: 'asc' | 'desc'): 
         if (va == null && vb == null) return a.i - b.i;
         if (va == null) return 1;
         if (vb == null) return -1;
-        const cmp = typeof va === 'string' ? va.localeCompare(String(vb)) : va - (vb as number);
+        const cmp =
+            typeof va === 'string'
+                ? va.localeCompare(String(vb))
+                : va - (vb as number);
         return (dir === 'asc' ? cmp : -cmp) || a.i - b.i;
     });
     return indexed.map((x) => x.s);

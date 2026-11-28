@@ -4,12 +4,24 @@ import { cn } from '@/lib/utils';
 
 const NAV = [
     { href: '/', label: 'Market', hint: 'IHSG, top picks and today’s changes' },
-    { href: '/list', label: 'All stocks', hint: 'Every stock that passed, in one sortable table' },
-    { href: '/method', label: 'How we score', hint: 'The method, the formulas and the sources' },
+    {
+        href: '/list',
+        label: 'All stocks',
+        hint: 'Every stock that passed, in one sortable table',
+    },
+    {
+        href: '/method',
+        label: 'How we score',
+        hint: 'The method, the formulas and the sources',
+    },
 ];
 
 /** Shared frame for the public screener pages: menu with search, page, footer. */
-export default function SiteLayout({ children }: { children: React.ReactNode }) {
+export default function SiteLayout({
+    children,
+}: {
+    children: React.ReactNode;
+}) {
     const { url } = usePage();
     const path = url.split('?')[0].split('#')[0];
 
@@ -22,7 +34,10 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
                     </Link>
                     <nav aria-label="Main" className="flex flex-wrap gap-1">
                         {NAV.map((n) => {
-                            const active = n.href === '/' ? path === '/' : path.startsWith(n.href);
+                            const active =
+                                n.href === '/'
+                                    ? path === '/'
+                                    : path.startsWith(n.href);
 
                             return (
                                 <Link
@@ -32,7 +47,9 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
                                     aria-current={active ? 'page' : undefined}
                                     className={cn(
                                         'rounded-md px-3 py-1.5 text-sm font-semibold',
-                                        active ? 'bg-blue-700 text-white' : 'text-slate-700 hover:bg-slate-100',
+                                        active
+                                            ? 'bg-blue-700 text-white'
+                                            : 'text-slate-700 hover:bg-slate-100',
                                     )}
                                 >
                                     {n.label}
@@ -47,8 +64,9 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
             </header>
             <main className="mx-auto max-w-6xl px-4 py-5">{children}</main>
             <footer className="mx-auto max-w-6xl px-4 pb-8 text-xs text-slate-500">
-                Prices and financial statements come from Yahoo Finance and can be late or wrong. This site is a
-                starting point for your own homework, not advice to buy or sell.
+                Prices and financial statements come from Yahoo Finance and can
+                be late or wrong. This site is a starting point for your own
+                homework, not advice to buy or sell.
             </footer>
         </div>
     );

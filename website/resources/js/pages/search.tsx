@@ -3,7 +3,10 @@ import SearchForm from '@/components/screener/search-form';
 import StockRow from '@/components/screener/stock-row';
 import type { ScreenerPageProps, Stock } from '@/types/screener';
 
-export default function SearchPage({ q, results }: ScreenerPageProps & { q: string; results: Stock[] }) {
+export default function SearchPage({
+    q,
+    results,
+}: ScreenerPageProps & { q: string; results: Stock[] }) {
     return (
         <>
             <Head title={q ? `Search: ${q}` : 'Search'} />
@@ -11,10 +14,17 @@ export default function SearchPage({ q, results }: ScreenerPageProps & { q: stri
             <SearchForm big initial={q} />
             <div className="mt-6 space-y-2">
                 {q && !results.length ? (
-                    <p className="text-slate-600">No match for "{q}". Try the 4-letter code, for example BBCA.</p>
+                    <p className="text-slate-600">
+                        No match for "{q}". Try the 4-letter code, for example
+                        BBCA.
+                    </p>
                 ) : null}
                 {results.map((s) => (
-                    <StockRow key={s.code} stock={s} note={s.passes ? 'on today’s list' : undefined} />
+                    <StockRow
+                        key={s.code}
+                        stock={s}
+                        note={s.passes ? 'on today’s list' : undefined}
+                    />
                 ))}
             </div>
         </>

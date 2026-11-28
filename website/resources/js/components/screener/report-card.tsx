@@ -17,7 +17,11 @@ const SHORT: Record<string, string> = {
 };
 
 /** The yearly report card (Piotroski) as a compact grid of ticks and crosses. */
-export default function ReportCard({ checks }: { checks: CheckResult[] | null }) {
+export default function ReportCard({
+    checks,
+}: {
+    checks: CheckResult[] | null;
+}) {
     if (!checks?.length) {
         return null;
     }
@@ -36,7 +40,11 @@ export default function ReportCard({ checks }: { checks: CheckResult[] | null })
                         )}
                         aria-label={ok ? 'Passed' : 'Not passed'}
                     >
-                        {ok ? <Check className="size-3" /> : <X className="size-3" />}
+                        {ok ? (
+                            <Check className="size-3" />
+                        ) : (
+                            <X className="size-3" />
+                        )}
                     </span>
                     {SHORT[key] ?? key}
                 </li>

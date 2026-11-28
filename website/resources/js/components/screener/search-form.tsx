@@ -4,7 +4,13 @@ import { useState } from 'react';
 import { cn } from '@/lib/utils';
 
 /** Search box: type a code or a company name, press Enter or the button. */
-export default function SearchForm({ initial = '', big = false }: { initial?: string; big?: boolean }) {
+export default function SearchForm({
+    initial = '',
+    big = false,
+}: {
+    initial?: string;
+    big?: boolean;
+}) {
     const [q, setQ] = useState(initial);
 
     return (
@@ -26,7 +32,11 @@ export default function SearchForm({ initial = '', big = false }: { initial?: st
                 type="search"
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
-                placeholder={big ? 'Search any stock, for example BBCA or Telkom' : 'Stock code or name, e.g. ESSA'}
+                placeholder={
+                    big
+                        ? 'Search any stock, for example BBCA or Telkom'
+                        : 'Stock code or name, e.g. ESSA'
+                }
                 autoComplete="off"
                 className={cn(
                     'min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 outline-none focus:border-blue-600',
@@ -41,7 +51,9 @@ export default function SearchForm({ initial = '', big = false }: { initial?: st
                 )}
             >
                 <Search className="size-5" aria-hidden="true" />
-                <span className={big ? '' : 'sr-only sm:not-sr-only'}>Search</span>
+                <span className={big ? '' : 'sr-only sm:not-sr-only'}>
+                    Search
+                </span>
             </button>
         </form>
     );

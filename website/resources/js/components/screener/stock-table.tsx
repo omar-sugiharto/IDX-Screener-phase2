@@ -14,12 +14,14 @@ interface Column {
     title: string;
     help?: string;
     align?: 'right';
+    /** hidden on phones, to bring the scores closer */
+    wideOnly?: boolean;
 }
 
 const COLUMNS: Column[] = [
     { key: 'rank', title: '#', help: 'ranking', align: 'right' },
     { key: 'code', title: 'Stock' },
-    { key: 'sector', title: 'Sector' },
+    { key: 'sector', title: 'Sector', wideOnly: true },
     { key: 'close', title: 'Price', align: 'right' },
     { key: 'chg_1d', title: 'Today', align: 'right' },
     { key: 'value_score', title: 'Cheap', help: 'cheap' },
@@ -30,7 +32,14 @@ const COLUMNS: Column[] = [
 ];
 
 /** Higher is better for these, so the first click sorts best-first. */
-const DESC_FIRST: SortKey[] = ['value_score', 'quality_score', 'f_pct', 'dividend_yield', 'chg_1d', 'close'];
+const DESC_FIRST: SortKey[] = [
+    'value_score',
+    'quality_score',
+    'f_pct',
+    'dividend_yield',
+    'chg_1d',
+    'close',
+];
 
 /**
  * The stock table used on Market (top picks) and All stocks.
@@ -45,13 +54,24 @@ export default function StockTable({
     sortable?: boolean;
     filters?: boolean;
 }) {
-    const [sort, setSort] = useState<{ key: SortKey; dir: 'asc' | 'desc' }>({ key: 'rank', dir: 'asc' });
+    const [sort, setSort] = useState<{ key: SortKey; dir: 'asc' | 'desc' }>({
+        key: 'rank',
+        dir: 'asc',
+    });
     const [sector, setSector] = useState('');
     const [text, setText] = useState('');
 
-    const rank = useMemo(() => new Map(stocks.map((s, i) => [s.code, i + 1])), [stocks]);
+    const rank = useMemo(
+        () => new Map(stocks.map((s, i) => [s.code, i + 1])),
+        [stocks],
+    );
     const sectors = useMemo(
-        () => [...new Set(stocks.map((s) => s.sector).filter((x): x is string => !!x))].sort(),
+        () =>
+            [
+                ...new Set(
+                    stocks.map((s) => s.sector).filter((x): x is string => !!x),
+                ),
+            ].sort(),
         [stocks],
     );
     const rows = useMemo(() => {
@@ -59,7 +79,9 @@ export default function StockTable({
         const filtered = stocks.filter(
             (s) =>
                 (!sector || s.sector === sector) &&
-                (!q || s.code.toLowerCase().includes(q) || (s.name ?? '').toLowerCase().includes(q)),
+                (!q ||
+                    s.code.toLowerCase().includes(q) ||
+                    (s.name ?? '').toLowerCase().includes(q)),
         );
         return sortStocks(filtered, sort.key, sort.dir);
     }, [stocks, sector, text, sort]);
@@ -106,40 +128,63 @@ export default function StockTable({
                 </div>
             )}
             <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
-                <table className="w-full min-w-[860px] text-sm">
+                <table className="w-full min-w-[720px] text-sm md:min-w-[860px]">
                     <thead className="border-b border-slate-200 bg-slate-50 text-left text-xs text-slate-600 uppercase">
                         <tr>
                             {COLUMNS.map((c) => {
-                                const active = c.key !== null && sort.key === c.key;
+                                const active =
+                                    c.key !== null && sort.key === c.key;
                                 return (
                                     <th
                                         key={c.title}
                                         scope="col"
-                                        aria-sort={active ? (sort.dir === 'asc' ? 'ascending' : 'descending') : undefined}
+                                        aria-sort={
+                                            active
+                                                ? sort.dir === 'asc'
+                                                    ? 'ascending'
+                                                    : 'descending'
+                                                : undefined
+                                        }
                                         className={cn(
                                             'px-2 py-2 font-semibold whitespace-nowrap',
                                             c.align === 'right' && 'text-right',
-                                            c.key === 'code' && 'sticky left-0 z-10 bg-slate-50',
+                                            c.key === 'code' &&
+                                                'sticky left-0 z-10 bg-slate-50',
+                                            c.wideOnly &&
+                                                'hidden md:table-cell',
                                         )}
                                     >
                                         {sortable && c.key ? (
                                             <button
                                                 type="button"
-                                                onClick={() => clickSort(c.key as SortKey)}
+                                                onClick={() =>
+                                                    clickSort(c.key as SortKey)
+                                                }
                                                 className="inline-flex items-center gap-0.5 uppercase hover:text-blue-700"
                                             >
                                                 {c.title}
                                                 {active &&
                                                     (sort.dir === 'asc' ? (
-                                                        <ArrowUp className="size-3" aria-hidden="true" />
+                                                        <ArrowUp
+                                                            className="size-3"
+                                                            aria-hidden="true"
+                                                        />
                                                     ) : (
-                                                        <ArrowDown className="size-3" aria-hidden="true" />
+                                                        <ArrowDown
+                                                            className="size-3"
+                                                            aria-hidden="true"
+                                                        />
                                                     ))}
                                             </button>
                                         ) : (
                                             c.title
                                         )}
-                                        {c.help && <HelpLink anchor={c.help} label={`How "${c.title}" is calculated`} />}
+                                        {c.help && (
+                                            <HelpLink
+                                                anchor={c.help}
+                                                label={`How "${c.title}" is calculated`}
+                                            />
+                                        )}
                                     </th>
                                 );
                             })}
@@ -147,26 +192,42 @@ export default function StockTable({
                     </thead>
                     <tbody>
                         {rows.map((s) => (
-                            <tr key={s.code} className="group border-b border-slate-100 last:border-0 hover:bg-blue-50/50">
-                                <td className="px-2 py-1.5 text-right text-slate-500 tabular-nums">{rank.get(s.code)}</td>
+                            <tr
+                                key={s.code}
+                                className="group border-b border-slate-100 last:border-0 hover:bg-blue-50/50"
+                            >
+                                <td className="px-2 py-1.5 text-right text-slate-500 tabular-nums">
+                                    {rank.get(s.code)}
+                                </td>
                                 <td className="sticky left-0 bg-white px-2 py-1.5 group-hover:bg-blue-50">
-                                    <Link href={`/stock/${s.code}`} className="font-semibold text-blue-800 hover:underline">
+                                    <Link
+                                        href={`/stock/${s.code}`}
+                                        className="font-semibold text-blue-800 hover:underline"
+                                    >
                                         {s.code}
                                     </Link>
-                                    <span className="block max-w-44 truncate text-xs text-slate-500">{s.name}</span>
+                                    <span className="block max-w-44 truncate text-xs text-slate-500">
+                                        {s.name}
+                                    </span>
                                 </td>
-                                <td className="max-w-36 truncate px-2 py-1.5 text-slate-600">{s.sector ?? '–'}</td>
+                                <td className="hidden max-w-36 truncate px-2 py-1.5 text-slate-600 md:table-cell">
+                                    {s.sector ?? '–'}
+                                </td>
                                 <td className="px-2 py-1.5 text-right tabular-nums">
                                     {s.close == null ? '–' : num(s.close, 0)}
                                 </td>
                                 <td
                                     className={cn(
                                         'px-2 py-1.5 text-right tabular-nums',
-                                        (s.chg_1d ?? 0) > 0.0005 && 'text-green-700',
-                                        (s.chg_1d ?? 0) < -0.0005 && 'text-red-700',
+                                        (s.chg_1d ?? 0) > 0.0005 &&
+                                            'text-green-700',
+                                        (s.chg_1d ?? 0) < -0.0005 &&
+                                            'text-red-700',
                                     )}
                                 >
-                                    {s.chg_1d == null ? '–' : `${s.chg_1d > 0 ? '+' : ''}${pct(s.chg_1d)}`}
+                                    {s.chg_1d == null
+                                        ? '–'
+                                        : `${s.chg_1d > 0 ? '+' : ''}${pct(s.chg_1d)}`}
                                 </td>
                                 <td className="px-2 py-1.5">
                                     <ScoreBar value={s.value_score} />
@@ -178,11 +239,15 @@ export default function StockTable({
                                     {s.f_score != null && s.f_max ? (
                                         `${s.f_score}/${s.f_max}`
                                     ) : (
-                                        <span className="text-xs text-slate-400">{s.is_fin ? 'bank' : 'n/a'}</span>
+                                        <span className="text-xs text-slate-400">
+                                            {s.is_fin ? 'bank' : 'n/a'}
+                                        </span>
                                     )}
                                 </td>
                                 <td className="px-2 py-1.5 text-right tabular-nums">
-                                    {s.dividend_yield == null ? '–' : pct(s.dividend_yield)}
+                                    {s.dividend_yield == null
+                                        ? '–'
+                                        : pct(s.dividend_yield)}
                                 </td>
                                 <td className="px-2 py-1.5">
                                     <WarningTags stock={s} />
@@ -191,7 +256,10 @@ export default function StockTable({
                         ))}
                         {!rows.length && (
                             <tr>
-                                <td colSpan={COLUMNS.length} className="px-2 py-6 text-center text-slate-500">
+                                <td
+                                    colSpan={COLUMNS.length}
+                                    className="px-2 py-6 text-center text-slate-500"
+                                >
                                     No stocks match.
                                 </td>
                             </tr>

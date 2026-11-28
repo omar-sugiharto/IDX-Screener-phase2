@@ -47,7 +47,9 @@ export default function WarningTags({ stock }: { stock: Stock }) {
                     title={w.reason}
                     className={cn(
                         'rounded px-1.5 py-0.5 text-xs font-semibold',
-                        w.tone === 'bad' ? 'bg-red-100 text-red-800' : 'bg-amber-100 text-amber-900',
+                        w.tone === 'bad'
+                            ? 'bg-red-100 text-red-800'
+                            : 'bg-amber-100 text-amber-900',
                     )}
                 >
                     {w.tag}

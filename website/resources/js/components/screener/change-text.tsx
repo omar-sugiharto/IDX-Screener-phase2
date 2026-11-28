@@ -11,10 +11,18 @@ export default function ChangeText({
     className?: string;
 }) {
     if (value == null) {
-        return <span className={cn('text-slate-500', className)}>no change data</span>;
+        return (
+            <span className={cn('text-slate-500', className)}>
+                no change data
+            </span>
+        );
     }
     if (Math.abs(value) < 0.0005) {
-        return <span className={cn('text-slate-500', className)}>unchanged {suffix}</span>;
+        return (
+            <span className={cn('text-slate-500', className)}>
+                unchanged {suffix}
+            </span>
+        );
     }
     const size = Math.abs(value * 100).toFixed(1);
 

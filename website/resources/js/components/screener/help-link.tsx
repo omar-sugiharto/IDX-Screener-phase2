@@ -1,7 +1,13 @@
 import { Link } from '@inertiajs/react';
 
 /** Small "?" that opens the exact calculation on the "How we score" page. */
-export default function HelpLink({ anchor, label }: { anchor: string; label?: string }) {
+export default function HelpLink({
+    anchor,
+    label,
+}: {
+    anchor: string;
+    label?: string;
+}) {
     return (
         <Link
             href={`/method#${anchor}`}
