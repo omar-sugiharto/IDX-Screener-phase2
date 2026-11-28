@@ -4,6 +4,13 @@ A free, personal-scale tool that screens stocks on the Indonesia Stock Exchange 
 and shows the results on a simple website. Owned by two Indonesian investors who don't write code
 themselves; Claude Code does most of the building.
 
+## Target user
+People like the owners: they have money invested in IDX stocks and are interested in them, but want to
+play it safe (long-term holding, no day trading or other "hardcore" trading) and don't have time to
+screen stocks themselves. The site does the regular screening for them and tells them in plain words
+which solid, reasonably priced companies are worth a closer look, and which ones to be careful with.
+Judge every feature against this user: favour safety and clarity over more signals, more speed or more data.
+
 ## Hard requirements
 - **Free data and tools only.** No paid APIs.
 - **No AI at runtime.** The app must run and be maintainable by an Indonesian developer without
