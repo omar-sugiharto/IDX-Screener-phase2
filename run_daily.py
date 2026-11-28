@@ -81,7 +81,7 @@ def main():
             log.error("Price download failed: %s", e)
             if prices.empty:
                 raise
-                notes.append("Price download failed, so the results use the last saved prices. "
+            notes.append("Price download failed, so the results use the last saved prices. "
                          "Check the log in the logs folder.")
 
     # 2b. IHSG (Jakarta Composite), for the website's market summary

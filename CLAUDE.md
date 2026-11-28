@@ -22,6 +22,8 @@ src/                  universe.py (IDX stock list), prices.py (Yahoo .JK prices,
 config.json           thresholds and weights
 website/              Laravel 13 + React 19 (TypeScript) + Inertia, from Laravel's official React starter kit
 setup.bat, run_now.bat  Windows: first-time setup (venv, scheduled task, first run); run the screen by hand
+setup-ubuntu.sh,        Ubuntu/WSL: one-time setup of screener + website (--demo for fake data);
+start-ubuntu.sh         start the website at http://localhost:8000. Keep the project in the Linux home, not /mnt/c
 ```
 
 ## Data flow
