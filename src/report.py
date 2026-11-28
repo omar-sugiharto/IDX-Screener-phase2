@@ -13,7 +13,7 @@ def _clean(v):
     return v
 
 
-def build_report(m, conn, data_date: str, prev_date, prev_codes, cfg, notes, market=None):
+def build_report(m, conn, data_date: str, prev_date, prev_codes, cfg, notes, market=None, index=None):
     cols = ["code", "name", "board", "close", "chg_1d", "chg_5d", "chg_20d",
             "value_today", "avg_value_20d", "vol_ratio", "above_ma20", "above_ma50",
             "from_high", "passes", "fail_reason",
@@ -40,8 +40,32 @@ def build_report(m, conn, data_date: str, prev_date, prev_codes, cfg, notes, mar
         "min_value": cfg["min_avg_value_idr"],
         "notes": notes,
         "stocks": stocks,
+        # for the website's IHSG chart (oldest first) and its "How we score" page
+        "ihsg_history": _history(index),
+        "thresholds": _thresholds(cfg),
     }
     _save_web_snapshot(conn, payload, market or {})
+
+
+def _history(index):
+    if index is None or len(index) == 0:
+        return []
+    idx = index.sort_values("date")
+    return [{"date": pd_date.strftime("%Y-%m-%d"), "close": float(close)}
+            for pd_date, close in zip(idx["date"], idx["close"])]
+
+
+def _thresholds(cfg):
+    """The screen and score settings, so the website can show the real numbers."""
+    return {
+        "min_avg_value_idr": cfg.get("min_avg_value_idr"),
+        "min_price": cfg.get("min_price"),
+        "exclude_boards": cfg.get("exclude_boards", []),
+        "dilution_threshold": cfg.get("dilution_threshold", 0.02),
+        "dilution_penalty": cfg.get("dilution_penalty", 10),
+        "weights": cfg.get("weights", {"value": 0.4, "quality": 0.3, "fscore": 0.2}),
+        "exclude_distress": cfg.get("exclude_distress", True),
+    }
 
 
 def _median(vals):

@@ -77,7 +77,7 @@ def demo_prices(seed=7, days=250, drop_last=False) -> pd.DataFrame:
     return pd.concat(frames, ignore_index=True)
 
 
-def demo_index(days=60, seed=3) -> pd.DataFrame:
+def demo_index(days=500, seed=3) -> pd.DataFrame:
     rng = np.random.default_rng(seed)
     dates = pd.bdate_range(end=pd.Timestamp.today().normalize(), periods=days)
     close = 5300 * np.cumprod(1 + rng.normal(0, 0.008, days))

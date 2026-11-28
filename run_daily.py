@@ -153,7 +153,7 @@ def main():
         store.save_screen(conn, data_date, m[m["passes"]])
 
     # 5. Save the results for the website (table web_snapshot)
-    report.build_report(m, conn, data_date, prev_date, prev_codes, cfg, notes, market=market)
+    report.build_report(m, conn, data_date, prev_date, prev_codes, cfg, notes, market=market, index=idx)
     log.info("Done: %d of %d stocks pass. Results saved in %s",
              int(m["passes"].sum()), len(m), data_dir / "idx.sqlite")
 

@@ -94,7 +94,7 @@ def fetch_fx(currencies) -> dict:
     return rates
 
 
-def fetch_index(symbol="^JKSE", period="3mo") -> pd.DataFrame:
+def fetch_index(symbol="^JKSE", period="2y") -> pd.DataFrame:
     """Daily closes of the IHSG (Jakarta Composite). Returns columns date, close."""
     import yfinance as yf
 
