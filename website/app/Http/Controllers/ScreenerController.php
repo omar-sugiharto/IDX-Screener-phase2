@@ -3,12 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Services\ScreenerData;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * The public pages: Home, Today's list, What changed, one page per stock, and search.
+ * The public pages: Market (home), All stocks, How we score, one page per stock, and search.
  * Each page is a React component in resources/js/pages/.
  */
 class ScreenerController extends Controller
@@ -22,11 +23,10 @@ class ScreenerController extends Controller
 
         return Inertia::render('home', [
             ...$this->common(),
-            'top' => array_slice($ranked, 0, 5),
+            'top' => array_slice($ranked, 0, 10),
             'entered' => $this->data->refs($meta['entered'] ?? []),
-            'risers' => $this->data->movers('up', 3),
-            'fallers' => $this->data->movers('down', 3),
-            'busy' => $this->data->busy(3),
+            'left' => $this->data->refs($meta['left'] ?? []),
+            'busy' => $this->data->busy(5),
         ]);
     }
 
@@ -38,18 +38,10 @@ class ScreenerController extends Controller
         ]);
     }
 
-    public function changes(): Response
+    /** "How we score": the method, formulas, thresholds and sources. */
+    public function method(): Response
     {
-        $meta = $this->data->meta();
-
-        return Inertia::render('changes', [
-            ...$this->common(),
-            'entered' => $this->data->refs($meta['entered'] ?? []),
-            'left' => $this->data->refs($meta['left'] ?? []),
-            'risers' => $this->data->movers('up', 5),
-            'fallers' => $this->data->movers('down', 5),
-            'busy' => $this->data->busy(5),
-        ]);
+        return Inertia::render('method', $this->common());
     }
 
     public function stock(string $code): Response
@@ -64,12 +56,19 @@ class ScreenerController extends Controller
             ...$this->common(),
             'stock' => $stock,
             'rank' => $position === false ? null : $position + 1,
+            'history' => $stock ? $this->data->priceHistory($stock['code']) : [],
         ]);
     }
 
-    public function search(Request $request): Response
+    public function search(Request $request): Response|RedirectResponse
     {
         $q = (string) $request->query('q', '');
+
+        // Typing an exact stock code goes straight to that stock.
+        $exact = $this->data->find(trim($q));
+        if ($exact !== null) {
+            return redirect('/stock/'.$exact['code']);
+        }
 
         return Inertia::render('search', [
             ...$this->common(),

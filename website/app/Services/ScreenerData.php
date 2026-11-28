@@ -68,23 +68,27 @@ class ScreenerData
     }
 
     /**
-     * Passing stocks sorted by today's price change.
+     * Daily closing prices of one stock, oldest first (for its price chart).
+     * Reads the `prices` table that the Python screener keeps (about one year).
      *
-     * @return list<array<string, mixed>>
+     * @return list<array{date: string, close: float}>
      */
-    public function movers(string $direction, int $limit): array
+    public function priceHistory(string $code, int $days = 260): array
     {
-        $this->load();
-        $list = array_values(array_filter(
-            $this->stocks,
-            fn (array $s) => ($s['passes'] ?? false) && $s['chg_1d'] !== null,
-        ));
-        usort($list, fn (array $a, array $b) => $direction === 'up'
-            ? $b['chg_1d'] <=> $a['chg_1d']
-            : $a['chg_1d'] <=> $b['chg_1d']);
-        $list = array_filter($list, fn (array $s) => $direction === 'up' ? $s['chg_1d'] > 0 : $s['chg_1d'] < 0);
+        try {
+            $rows = DB::connection('screener')->table('prices')
+                ->where('code', strtoupper($code))
+                ->orderByDesc('date')
+                ->limit($days)
+                ->get(['date', 'close']);
+        } catch (Throwable $e) {
+            return [];
+        }
 
-        return array_slice(array_values($list), 0, $limit);
+        return $rows->reverse()->values()
+            ->filter(fn ($r) => $r->close !== null)
+            ->map(fn ($r) => ['date' => substr((string) $r->date, 0, 10), 'close' => (float) $r->close])
+            ->values()->all();
     }
 
     /**
