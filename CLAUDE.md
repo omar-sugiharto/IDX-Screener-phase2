@@ -21,7 +21,7 @@ src/                  universe.py (IDX stock list), prices.py (Yahoo .JK prices,
                       fundamentals.py (Yahoo annual statements), scoring.py, store.py (SQLite), report.py
 config.json           thresholds and weights
 website/              Laravel 13 + React 19 (TypeScript) + Inertia, from Laravel's official React starter kit
-serve.py, preview.bat old single-file dashboard (output/dashboard.html) with live reload; superseded by website/
+setup.bat, run_now.bat  Windows: first-time setup (venv, scheduled task, first run); run the screen by hand
 ```
 
 ## Data flow

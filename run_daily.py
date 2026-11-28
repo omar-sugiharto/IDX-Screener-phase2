@@ -1,4 +1,4 @@
-"""Daily run: stock list -> prices -> screen -> dashboard.
+"""Daily run: stock list -> prices -> screen -> score -> save results for the website.
 
 Normally started by Windows Task Scheduler every weekday at 18:00.
 Run by hand with run_now.bat. Add --demo to test with fake data.
@@ -36,14 +36,12 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--demo", action="store_true", help="use fake data (no internet)")
     ap.add_argument("--offline", action="store_true",
-                    help="rebuild the dashboard from saved data only (no downloads, takes seconds)")
+                    help="rebuild the results from saved data only (no downloads, takes seconds)")
     args = ap.parse_args()
 
     suffix = "_demo" if args.demo else ""
     data_dir = ROOT / f"data{suffix}"
-    out_dir = ROOT / f"output{suffix}"
     data_dir.mkdir(exist_ok=True)
-    out_dir.mkdir(exist_ok=True)
     setup_logging(ROOT / "logs")
     log = logging.getLogger("run")
     cfg = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
@@ -83,7 +81,7 @@ def main():
             log.error("Price download failed: %s", e)
             if prices.empty:
                 raise
-                notes.append("Price download failed, so the dashboard shows the last saved prices. "
+                notes.append("Price download failed, so the results use the last saved prices. "
                          "Check the log in the logs folder.")
 
     # 2b. IHSG (Jakarta Composite), for the website's market summary
@@ -139,11 +137,10 @@ def main():
     if not args.offline:
         store.save_screen(conn, data_date, m[m["passes"]])
 
-    # 5. Dashboard
-    report.build_report(m, out_dir / "dashboard.html", data_date, prev_date, prev_codes, cfg, notes,
-                        conn=conn, market=market)
-    log.info("Done: %d of %d stocks pass. Dashboard: %s",
-             int(m["passes"].sum()), len(m), out_dir / "dashboard.html")
+    # 5. Save the results for the website (table web_snapshot)
+    report.build_report(m, conn, data_date, prev_date, prev_codes, cfg, notes, market=market)
+    log.info("Done: %d of %d stocks pass. Results saved in %s",
+             int(m["passes"].sum()), len(m), data_dir / "idx.sqlite")
 
 
 if __name__ == "__main__":
