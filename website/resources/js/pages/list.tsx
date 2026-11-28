@@ -1,50 +1,31 @@
 import { Head } from '@inertiajs/react';
-import { useState } from 'react';
+import HelpLink from '@/components/screener/help-link';
 import NoData from '@/components/screener/no-data';
 import Notes from '@/components/screener/notes';
-import StockCard from '@/components/screener/stock-card';
+import StockTable from '@/components/screener/stock-table';
 import { longDate } from '@/lib/screener';
 import type { ScreenerPageProps, Stock } from '@/types/screener';
 
-const FIRST = 10;
-const MORE = 12;
-
 export default function List({ available, meta, stocks }: ScreenerPageProps & { stocks: Stock[] }) {
-    const [shown, setShown] = useState(FIRST);
-
     return (
         <>
-            <Head title="Today's list" />
-            <h1 className="text-3xl font-bold">Stocks worth a look today</h1>
+            <Head title="All stocks" />
+            <h1 className="text-xl font-bold">All stocks</h1>
             {!available ? (
-                <div className="mt-6">
+                <div className="mt-4">
                     <NoData />
                 </div>
             ) : (
                 <>
-                    <p className="mt-1 text-slate-600">
-                        Prices from {longDate(meta.data_date)}. Checked {meta.counts.checked} stocks,{' '}
-                        {meta.counts.passing} passed the basic checks.
+                    <p className="mt-0.5 mb-3 text-sm text-slate-600">
+                        Prices from {longDate(meta.data_date)}. {meta.counts.passing} of {meta.counts.checked} stocks
+                        passed the basic checks
+                        <HelpLink anchor="basic-checks" label="What the basic checks are" />; {meta.counts.scored} have
+                        enough data to score, ranked best first
+                        <HelpLink anchor="ranking" label="How the ranking works" />. Click a column title to sort.
                     </p>
-                    <div className="my-5 rounded-xl bg-blue-50 px-4 py-3 text-blue-950">
-                        These stocks trade enough to buy and sell easily, and are ranked on value and company health.
-                        This is a starting list for your own homework, not advice to buy.
-                    </div>
                     <Notes notes={meta.notes} />
-                    <div className="space-y-4">
-                        {stocks.slice(0, shown).map((s, i) => (
-                            <StockCard key={s.code} stock={s} rank={i + 1} />
-                        ))}
-                    </div>
-                    {shown < stocks.length && (
-                        <button
-                            type="button"
-                            onClick={() => setShown(shown + MORE)}
-                            className="mt-5 w-full rounded-xl border-2 border-blue-700 bg-white py-3.5 text-lg font-semibold text-blue-700 hover:bg-blue-50"
-                        >
-                            Show the next {Math.min(MORE, stocks.length - shown)} stocks
-                        </button>
-                    )}
+                    <StockTable stocks={stocks} sortable filters />
                 </>
             )}
         </>
